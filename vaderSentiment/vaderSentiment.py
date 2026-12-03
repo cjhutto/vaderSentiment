@@ -213,6 +213,13 @@ class SentimentIntensityAnalyzer(object):
         with codecs.open(emoji_full_filepath, encoding='utf-8') as f:
             self.emoji_full_filepath = f.read()
         self.emojis = self.make_emoji_dict()
+        self._emoji_lengths = {}
+        for emoji in self.emojis:
+            self._emoji_lengths.setdefault(emoji[0], set()).add(len(emoji))
+        self._emoji_lengths = {
+            first: sorted(lengths, reverse=True)
+            for first, lengths in self._emoji_lengths.items()
+        }
 
     def make_lex_dict(self):
         """
@@ -245,17 +252,23 @@ class SentimentIntensityAnalyzer(object):
         # convert emojis to their textual descriptions
         text_no_emoji = ""
         prev_space = True
-        for chr in text:
-            if chr in self.emojis:
-                # get the textual description
-                description = self.emojis[chr]
+        index = 0
+        while index < len(text):
+            char = text[index]
+            for length in self._emoji_lengths.get(char, ()):
+                emoji = text[index:index + length]
+                if len(emoji) != length or emoji not in self.emojis:
+                    continue
                 if not prev_space:
                     text_no_emoji += ' '
-                text_no_emoji += description
+                text_no_emoji += self.emojis[emoji]
                 prev_space = False
+                index += length
+                break
             else:
-                text_no_emoji += chr
-                prev_space = chr == ' '
+                text_no_emoji += char
+                prev_space = char == ' '
+                index += 1
         text = text_no_emoji.strip()
 
         sentitext = SentiText(text)
