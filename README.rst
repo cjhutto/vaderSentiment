@@ -86,6 +86,12 @@ Resources and Dataset Descriptions
 
 The package here includes **PRIMARY RESOURCES** (items 1-3) as well as additional **DATASETS AND TESTING RESOURCES** (items 4-12):
 
+Download the `original study archive <additional_resources/hutto_ICWSM_2014.tar.gz>`_
+for the evaluation datasets. For tweets, ``tweets_GroundTruth.txt`` contains
+the reference scores and ``tweets_anonDataRatings.txt`` contains individual
+ratings. These are evaluation data, not a replacement for ``vader_lexicon.txt``;
+they are not installed by the NLTK downloader.
+
 #. vader_icwsm2014_final.pdf
     The original paper for the data set, see citation information (above).
 
