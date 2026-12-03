@@ -174,6 +174,20 @@ If you have access to the Internet, the demo will also show how VADER can work w
 
 Code Examples
 ------------------------------------
+
+To ignore a sentiment word for one application, remove it from the
+analyser's in-memory lexicon. This leaves the installed lexicon and
+other analyser instances unchanged::
+
+    from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+
+    game = SentimentIntensityAnalyzer()
+    game.lexicon.pop("killer", None)
+    print(game.polarity_scores("killer"))
+
+This removes the word's own sentiment score; the other words in a
+sentence are still scored normally.
+
 ::
 
 	from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
