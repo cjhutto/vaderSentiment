@@ -341,14 +341,11 @@ class SentimentIntensityAnalyzer(object):
         words_and_emoticons_lower = [str(w).lower() for w in words_and_emoticons]
         if 'but' in words_and_emoticons_lower:
             bi = words_and_emoticons_lower.index('but')
-            for sentiment in sentiments:
-                si = sentiments.index(sentiment)
+            for si, sentiment in enumerate(sentiments):
                 if si < bi:
-                    sentiments.pop(si)
-                    sentiments.insert(si, sentiment * 0.5)
+                    sentiments[si] = sentiment * 0.5
                 elif si > bi:
-                    sentiments.pop(si)
-                    sentiments.insert(si, sentiment * 1.5)
+                    sentiments[si] = sentiment * 1.5
         return sentiments
 
     @staticmethod
