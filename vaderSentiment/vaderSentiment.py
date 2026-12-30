@@ -317,9 +317,8 @@ class SentimentIntensityAnalyzer(object):
                         s = s * 0.9
                     valence = valence + s
                     valence = self._negation_check(valence, words_and_emoticons, start_i, i)
-                    if start_i == 2:
-                        valence = self._special_idioms_check(valence, words_and_emoticons, i)
 
+            valence = self._special_idioms_check(valence, words_and_emoticons, i)
             valence = self._least_check(valence, words_and_emoticons, i)
         sentiments.append(valence)
         return sentiments
@@ -354,17 +353,17 @@ class SentimentIntensityAnalyzer(object):
     @staticmethod
     def _special_idioms_check(valence, words_and_emoticons, i):
         words_and_emoticons_lower = [str(w).lower() for w in words_and_emoticons]
-        onezero = "{0} {1}".format(words_and_emoticons_lower[i - 1], words_and_emoticons_lower[i])
 
-        twoonezero = "{0} {1} {2}".format(words_and_emoticons_lower[i - 2],
-                                          words_and_emoticons_lower[i - 1], words_and_emoticons_lower[i])
+        def n_gram(start, length):
+            if start < 0 or start + length > len(words_and_emoticons_lower):
+                return None
+            return " ".join(words_and_emoticons_lower[start:start + length])
 
-        twoone = "{0} {1}".format(words_and_emoticons_lower[i - 2], words_and_emoticons_lower[i - 1])
-
-        threetwoone = "{0} {1} {2}".format(words_and_emoticons_lower[i - 3],
-                                           words_and_emoticons_lower[i - 2], words_and_emoticons_lower[i - 1])
-
-        threetwo = "{0} {1}".format(words_and_emoticons_lower[i - 3], words_and_emoticons_lower[i - 2])
+        onezero = n_gram(i - 1, 2)
+        twoonezero = n_gram(i - 2, 3)
+        twoone = n_gram(i - 2, 2)
+        threetwoone = n_gram(i - 3, 3)
+        threetwo = n_gram(i - 3, 2)
 
         sequences = [onezero, twoonezero, twoone, threetwoone, threetwo]
 
@@ -373,15 +372,16 @@ class SentimentIntensityAnalyzer(object):
                 valence = SPECIAL_CASES[seq]
                 break
 
-        if len(words_and_emoticons_lower) - 1 > i:
-            zeroone = "{0} {1}".format(words_and_emoticons_lower[i], words_and_emoticons_lower[i + 1])
-            if zeroone in SPECIAL_CASES:
-                valence = SPECIAL_CASES[zeroone]
-        if len(words_and_emoticons_lower) - 1 > i + 1:
-            zeroonetwo = "{0} {1} {2}".format(words_and_emoticons_lower[i], words_and_emoticons_lower[i + 1],
-                                              words_and_emoticons_lower[i + 2])
-            if zeroonetwo in SPECIAL_CASES:
-                valence = SPECIAL_CASES[zeroonetwo]
+        zeroone = n_gram(i, 2)
+        if zeroone in SPECIAL_CASES:
+            valence = SPECIAL_CASES[zeroone]
+        zeroonetwo = n_gram(i, 3)
+        if zeroonetwo in SPECIAL_CASES:
+            valence = SPECIAL_CASES[zeroonetwo]
+        # phrases where the lexicon word is in the middle, e.g. 'to die for'
+        onezeronext = n_gram(i - 1, 3)
+        if onezeronext in SPECIAL_CASES:
+            valence = SPECIAL_CASES[onezeronext]
 
         # check for booster/dampener bi-grams such as 'sort of' or 'kind of'
         n_grams = [threetwoone, threetwo, twoone]
